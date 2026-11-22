@@ -10,6 +10,8 @@ import {
 } from "@/lib/contact";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { LEAD_SUBMIT_ATTR } from "@/lib/tracking/clicks";
+import { track } from "@/lib/tracking/track";
 
 type FormData = {
   name: string;
@@ -37,6 +39,22 @@ export function ContactSection() {
   function updateField(field: keyof FormData, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
     setWhatsappHint(null);
+  }
+
+  /**
+   * The submit link is handled here (the global Contact listener skips it). It is a Lead only when
+   * the visitor actually wrote something: a name AND a company or a message. An empty (or name-only)
+   * click just opens WhatsApp, which is a Contact.
+   */
+  function handleWhatsAppSubmitClick() {
+    const filled =
+      form.name.trim() !== "" &&
+      (form.company.trim() !== "" || form.message.trim() !== "");
+    if (filled) {
+      track("Lead", { content_name: "general", lead_type: "whatsapp_click" });
+    } else {
+      track("Contact", { content_name: "general", placement: "contact-form" });
+    }
   }
 
   async function copyWhatsAppLink() {
@@ -129,6 +147,8 @@ export function ContactSection() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              {...{ [LEAD_SUBMIT_ATTR]: "" }}
+              onClick={handleWhatsAppSubmitClick}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[5px] border border-[#25D366] bg-[#25D366] px-6 py-2 font-hebrew text-sm font-medium text-[#0a0a0a] no-underline transition hover:bg-transparent hover:text-[#25D366] sm:w-auto sm:min-w-[200px]"
             >
               <WhatsAppIcon />

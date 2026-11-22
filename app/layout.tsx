@@ -6,6 +6,7 @@ import {
   Rubik,
   Varela_Round,
 } from "next/font/google";
+import { AttributionCapture } from "@/components/AttributionCapture";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import "./globals.css";
 
@@ -56,6 +57,7 @@ export default function RootLayout({
       <body
         className={`${bowlby.variable} ${inter.variable} ${bebasNeue.variable} ${rubik.variable} ${varelaRound.variable} min-h-full bg-background font-sans text-foreground antialiased`}
       >
+        <AttributionCapture />
         {children}
         <CookieConsentBanner />
       </body>

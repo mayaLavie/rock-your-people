@@ -1,27 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { MetaPixel } from "@/components/MetaPixel";
 import {
   getCookieConsent,
   setCookieConsent,
   subscribeCookieConsent,
 } from "@/lib/cookie-consent";
-
-function declineCookies() {
-  const pixelWasLoaded = Boolean(window.fbq);
-  setCookieConsent("declined");
-  if (!pixelWasLoaded) return;
-
-  // The pixel can't be unloaded, so clear its cookies and start a clean page.
-  const domain = window.location.hostname.replace(/^www\./, "");
-  for (const name of ["_fbp", "_fbc"]) {
-    document.cookie = `${name}=; Max-Age=0; path=/`;
-    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
-  }
-  window.location.reload();
-}
+import { acceptConsent, stopTracking } from "@/lib/tracking/consent-client";
 
 export function CookieConsentBanner() {
   const consent = useSyncExternalStore(
@@ -29,6 +16,16 @@ export function CookieConsentBanner() {
     getCookieConsent,
     () => undefined,
   );
+  const previous = useRef<typeof consent>(undefined);
+
+  // Consent withdrawn (declined, or "cookie settings" reopened the banner): stop in place, no reload.
+  useEffect(() => {
+    const before = previous.current;
+    const withdrawn = before === "accepted" && consent !== "accepted";
+    const declinedNow = before === null && consent === "declined";
+    if (withdrawn || declinedNow) stopTracking();
+    previous.current = consent;
+  }, [consent]);
 
   if (consent === undefined) return null;
   if (consent === "accepted") return <MetaPixel />;
@@ -56,14 +53,14 @@ export function CookieConsentBanner() {
         <div className="inline-flex shrink-0 gap-2 whitespace-nowrap align-middle sm:flex sm:gap-3">
           <button
             type="button"
-            onClick={() => setCookieConsent("accepted")}
+            onClick={() => void acceptConsent()}
             className="rounded-[5px] border-2 border-cream bg-cream px-2 py-0.5 font-hebrew text-[11px] font-semibold sm:px-5 sm:py-2 sm:text-sm text-black transition hover:bg-cream/80"
           >
             מאשר/ת
           </button>
           <button
             type="button"
-            onClick={declineCookies}
+            onClick={() => setCookieConsent("declined")}
             className="rounded-[5px] border-2 border-cream px-2 py-0.5 font-hebrew text-[11px] font-semibold sm:px-5 sm:py-2 sm:text-sm text-cream transition hover:bg-cream/15"
           >
             לא מאשר/ת
