@@ -569,7 +569,7 @@ export function SongSignupPopup({
         overflowY: "auto",
         background: "rgba(30,28,28,.72)",
         animation: "ryp-fade .3s ease both",
-        fontFamily: '"Frank Ruhl Libre", Georgia, serif',
+        fontFamily: "var(--font-rubik), system-ui, sans-serif",
       }}
     >
       <style>{CSS}</style>
@@ -847,6 +847,9 @@ export function SongSignupPopup({
                         >
                           {selected ? customSong.trim() : "רוצים לבצע איתנו שיר שלא ברשימה? מוזמנים להציע"}
                         </span>
+                        {!selected && (
+                          <span style={{ fontSize: 15, color: "#fff" }}>עד 10 ימים לפני האירוע</span>
+                        )}
                       </span>
                     </button>
 
