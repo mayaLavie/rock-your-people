@@ -27,7 +27,7 @@ export function productSlugForDetailId(id: string): ProductSlug | undefined {
 
 export const PRODUCT_NAMES_HE: Record<ProductSlug, string> = {
   "on-stage": "אתם על הבמה",
-  "band-in-a-day": "Band in a Day",
+  "band-in-a-day": "Band For a Day",
   "trio-360": "Trio 360",
   "rock-your-dj": "Rock Your DJ",
   "beer-office": "בירה ונרימה",

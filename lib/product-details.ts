@@ -19,7 +19,7 @@ export const PRODUCT_DETAIL_SECTIONS = [
   },
   {
     id: "leadership-workshop",
-    headline: "Band in a Day",
+    headline: "Band For a Day",
     subheadline: "סדנת גיבוש מוזיקלית",
     body: "",
     bodyParagraphs: [
@@ -42,7 +42,7 @@ export const PRODUCT_DETAIL_SECTIONS = [
       "בכל מקום. אצלכם במשרד או במתחם לבחירתכם.",
     ],
     closingBody: "הצוות שלכם עוד לא שמע את עצמו ככה.",
-    cta: "דברו איתנו על Band in a Day",
+    cta: "דברו איתנו על Band For a Day",
     theme: "workshop" as const,
   },
   {

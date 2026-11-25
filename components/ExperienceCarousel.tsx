@@ -6,7 +6,7 @@ import { EXPERIENCES_CARD_HEADLINE_HE } from "@/lib/constants";
 
 const STAGE_IMAGE_SRC = "/images/gemini band pic.png";
 const TRIO_IMAGE_SRC = "/images/rock-your-dj-party.png";
-const WORKSHOP_IMAGE_SRC = "/images/band-in-a-day-collage-title.png";
+const WORKSHOP_IMAGE_SRC = "/images/band-for-a-day-collage-title.png";
 const OFFICE_IMAGE_SRC = "/images/rock-your-people-in-office.jpeg";
 
 const DEFAULT_ACTIVE_INDEX = 1;
@@ -68,7 +68,7 @@ const EXPERIENCE_CARDS: ExperienceCard[] = [
   },
   {
     id: "musical-leadership-workshop",
-    title: "Band in a Day",
+    title: "Band For a Day",
     headline: EXPERIENCES_CARD_HEADLINE_HE["musical-leadership-workshop"],
     topText: "סדנת גיבוש מוזיקלית",
     caption: "לצאת מהשגרה, להיכנס לקצב ולהפיק יצירה משותפת משלכם.",
