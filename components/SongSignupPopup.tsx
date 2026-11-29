@@ -18,13 +18,14 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { SONG_SIGNUP_SHEET_URL } from "@/lib/constants";
+import { SONG_SIGNUP_SHEET_URL, SONG_SIGNUP_SHOW, isSongSignupOpen } from "@/lib/constants";
 
 const YELLOW = "#ffe34d";
 const BLACK = "#1e1c1c";
 const HEART_RED = "#ff2d55";
 const LIKED_SONGS_STORAGE_KEY = "ryp-song-likes";
-const TEASER_TITLE = "לחצו, ובחרו שיר שתרצו לשיר איתנו על הבמה, במופע במושב פארן, 27.11";
+const [, SHOW_MONTH, SHOW_DAY] = SONG_SIGNUP_SHOW.date.split("-").map(Number);
+const TEASER_TITLE = `לחצו, ובחרו שיר שתרצו לשיר איתנו על הבמה, במופע ${SONG_SIGNUP_SHOW.place}, ${SHOW_DAY}.${SHOW_MONTH}`;
 
 type LineupItem = { title: string; artist: string; taken: number };
 
@@ -146,6 +147,8 @@ function writeLikedSongs(liked: Set<string>) {
 
 const TEASER_DONKEY_SRC = "/images/paran-donkey-v2.png";
 const TEASER_HINT_GAP_PX = 4;
+const TEASER_DESKTOP_W = 235; // matches --ryp-donkey-w at min-width:1024px
+const TEASER_DESKTOP_MIN_W = 130;
 
 function visibleMarker(selector: string) {
   return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(
@@ -164,11 +167,19 @@ function getTeaserPlacement(wrap: HTMLElement): CSSProperties | null {
   const logo = visibleMarker("[data-hero-logo]");
   if (logo && isDesktop) {
     const rect = logo.getBoundingClientRect();
+    // short laptop screens: shrink the donkey so its speech bubble stays below the fixed header
+    // (the float animation lifts it another 8px)
+    const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    const room = rect.top - headerBottom - TEASER_HINT_GAP_PX - 12;
+    const ratio = wrap.offsetHeight / wrap.offsetWidth;
+    const width = Math.max(TEASER_DESKTOP_MIN_W, Math.min(TEASER_DESKTOP_W, room / ratio));
+    const height = width * ratio;
     return {
       position: "fixed",
-      top: rect.top - wrap.offsetHeight - TEASER_HINT_GAP_PX,
-      left: rect.left + rect.width / 2 - wrap.offsetWidth / 2,
+      top: rect.top - height - TEASER_HINT_GAP_PX,
+      left: rect.left + rect.width / 2 - width / 2,
       right: "auto",
+      width,
     };
   }
 
@@ -312,9 +323,10 @@ export function SongSignupPopup({
     };
   }, [phase]);
 
-  // reveal the teaser pill shortly after the page loads, so it's visible on the first screen
+  // reveal the teaser pill shortly after the page loads, so it's visible on the first screen;
+  // checked in the browser because the page is static, and stays hidden once the show day is over
   useEffect(() => {
-    if (isControlled || !autoOpenDelayMs) return;
+    if (isControlled || !autoOpenDelayMs || !isSongSignupOpen()) return;
     const timer = window.setTimeout(() => setSelfPhase("teaser"), autoOpenDelayMs);
     return () => window.clearTimeout(timer);
   }, [isControlled, autoOpenDelayMs]);

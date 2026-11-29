@@ -8,8 +8,20 @@ import {
 export const SONG_SIGNUP_SHEET_URL =
   "https://script.google.com/macros/s/AKfycbxJExnExbawXbVHbHc7F7CaYdvQfod8uRZU1m1eixruR39XiDKfMguP52EQubFWQ2Yfpw/exec";
 
-/** Flip to true for the next show to show the song sign-up teaser + popup again */
-export const SONG_SIGNUP_POPUP_ENABLED = true;
+/**
+ * Next show for the song sign-up teaser + popup. The donkey shows until the end of
+ * this day (Israel time) and then hides itself. For a new show, set the new date and place.
+ */
+export const SONG_SIGNUP_SHOW = {
+  date: "2026-11-27", // YYYY-MM-DD
+  place: "במושב פארן",
+};
+
+/** True until the end of the show day, Israel time. */
+export function isSongSignupOpen(now: Date = new Date()): boolean {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now);
+  return today <= SONG_SIGNUP_SHOW.date;
+}
 
 /** Hero title graphic — also used as navbar home logo */
 export const TITLE_IMAGE = {
