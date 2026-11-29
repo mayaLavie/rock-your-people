@@ -8,6 +8,11 @@ export const INSTAGRAM_DM_URL = `https://ig.me/m/${CONTACT_INSTAGRAM_HANDLE}`;
 
 export const WHATSAPP_CHAT_URL = `https://wa.me/${CONTACT_WHATSAPP_PHONE}`;
 
+/** Opening line for WhatsApp links that skip the contact form (nav bar, product CTAs). */
+export const WHATSAPP_GREETING = "היי רוק יור פיפל! אשמח לדבר";
+
+export const WHATSAPP_GREETING_URL = `${WHATSAPP_CHAT_URL}?text=${encodeURIComponent(WHATSAPP_GREETING)}`;
+
 const WHATSAPP_API_URL = "https://api.whatsapp.com/send";
 
 export type ContactMessageFields = {

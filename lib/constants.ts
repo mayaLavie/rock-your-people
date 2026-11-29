@@ -1,7 +1,7 @@
 import {
   CONTACT_INSTAGRAM_URL,
   INSTAGRAM_DM_URL,
-  WHATSAPP_CHAT_URL,
+  WHATSAPP_GREETING_URL,
 } from "@/lib/contact";
 
 /** Apps Script web app that appends song sign-ups to a Google Sheet */
@@ -175,7 +175,7 @@ export const MOBILE_MENU_LINKS = [
 ] as const;
 
 export const SOCIAL_LINKS = {
-  whatsapp: WHATSAPP_CHAT_URL,
+  whatsapp: WHATSAPP_GREETING_URL,
   instagram: CONTACT_INSTAGRAM_URL,
   instagramDm: INSTAGRAM_DM_URL,
 } as const;

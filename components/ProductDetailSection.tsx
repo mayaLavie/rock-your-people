@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { WHATSAPP_GREETING_URL } from "@/lib/contact";
 import { productSlugForDetailId } from "@/lib/tracking/products";
 const STAGE_SECTION_BG_SRC = "/images/page%201%20F.png";
 const DJ_SECTION_BG_SRC = "/images/dj-party-neon-bg.png";
@@ -125,9 +125,15 @@ function HebrewCta({
   children: string;
 }) {
   return (
-    <Link href="#contact" lang="he" className={`font-hebrew ${className}`}>
+    <a
+      href={WHATSAPP_GREETING_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      lang="he"
+      className={`font-hebrew ${className}`}
+    >
       {children}
-    </Link>
+    </a>
   );
 }
 
@@ -208,9 +214,14 @@ function DetailContent({
         </ul>
       )}
       {ctaSlot ?? (
-        <Link href="#contact" className={ctaClass}>
+        <a
+          href={WHATSAPP_GREETING_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={ctaClass}
+        >
           {cta}
-        </Link>
+        </a>
       )}
     </div>
   );
