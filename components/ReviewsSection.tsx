@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 
 const REVIEW_IMAGES = [
+  { src: "/images/reviews/review-sharon-paran.jpg", width: 874, height: 1200 },
+  { src: "/images/reviews/review-niri-paran.jpg", width: 1200, height: 827 },
   { src: "/images/reviews/review-1.jpg", width: 1200, height: 467 },
   { src: "/images/reviews/review-2.jpg", width: 870, height: 1200 },
   { src: "/images/reviews/review-3.jpg", width: 1200, height: 1069 },
