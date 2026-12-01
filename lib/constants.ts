@@ -257,6 +257,18 @@ export type GalleryStoryItem = {
 export const GALLERY_STORY_ITEMS: readonly GalleryStoryItem[] = [
   {
     type: "video",
+    src: "/images/GALLERY_IMAGES/eifo-hayeled.mp4",
+    poster: "/images/GALLERY_IMAGES/posters/eifo-hayeled.jpg",
+    alt: "איפה הילד - הופעה במושב פארן",
+  },
+  {
+    type: "video",
+    src: "/images/GALLERY_IMAGES/paran-dancing.mp4",
+    poster: "/images/GALLERY_IMAGES/posters/paran-dancing.jpg",
+    alt: "רוקדים על הבמה במושב פארן",
+  },
+  {
+    type: "video",
     src: "/images/GALLERY_IMAGES/tapuchi.mp4",
     poster: "/images/GALLERY_IMAGES/posters/tapuchi.jpg",
     alt: "תפוחי",
