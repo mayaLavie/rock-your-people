@@ -103,27 +103,36 @@
   animation: use-cases-marquee 25s linear infinite;
 }
 
-/* Reviews run top → bottom: start shifted up by one copy, slide down to 0 */
-@keyframes reviews-marquee {
-  from {
-    transform: translate3d(0, -50%, 0);
+/* Header WhatsApp icon: a slow, smooth grow and shrink, darkening to bordeaux at its largest */
+@keyframes whatsapp-beat {
+  0%,
+  100% {
+    transform: scale(1);
+    color: inherit;
   }
-  to {
-    transform: translate3d(0, 0, 0);
+  50% {
+    transform: scale(1.15);
+    color: #3d0b22;
   }
 }
 
-.reviews-marquee-track {
-  animation: reviews-marquee 60s linear infinite;
+.whatsapp-beat {
+  animation: whatsapp-beat 2.4s ease-in-out infinite;
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reviews-marquee {
-    overflow-y: auto;
-  }
-  .reviews-marquee-track {
+  .whatsapp-beat {
     animation: none;
   }
+}
+
+/* Reviews auto-scroll is driven from ReviewsSection; hide the scrollbar it moves */
+.reviews-marquee {
+  scrollbar-width: none;
+}
+.reviews-marquee::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
