@@ -34,7 +34,7 @@ type LineupItem = { title: string; artist: string; taken: number };
  * counts, and nothing is sent to the sign-up sheet. On for every visitor while
  * SONG_SIGNUP_DEMO is true; otherwise only with ?demo in the URL.
  */
-const SONG_SIGNUP_DEMO = true;
+const SONG_SIGNUP_DEMO = false;
 const DEMO_QUERY_PARAM = "demo";
 const DEMO_LIKES: Record<string, number> = {
   "I Feel Good": 21,
@@ -50,6 +50,7 @@ const DEMO_LIKES: Record<string, number> = {
   "אמריקה": 9,
   "בואי הביתה": 8,
   "Twist and Shout": 9,
+  "מישהו שומע אותי": 9,
   "יש לי חברה": 8,
   "סוף עונת התפוזים": 7,
   "להתראות נעורים שלום אהבה": 7,
