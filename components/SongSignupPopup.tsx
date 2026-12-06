@@ -30,9 +30,11 @@ const TEASER_TITLE = `לחצו, ובחרו שיר שתרצו לשיר איתנו
 type LineupItem = { title: string; artist: string; taken: number };
 
 /**
- * Sales-demo mode, opened with ?demo in the URL: the donkey shows whatever the date,
- * the hearts show these sample counts, and nothing is sent to the sign-up sheet.
+ * Sales-demo mode: the donkey shows whatever the date, the hearts show these sample
+ * counts, and nothing is sent to the sign-up sheet. On for every visitor while
+ * SONG_SIGNUP_DEMO is true; otherwise only with ?demo in the URL.
  */
+const SONG_SIGNUP_DEMO = true;
 const DEMO_QUERY_PARAM = "demo";
 const DEMO_LIKES: Record<string, number> = {
   "I Feel Good": 21,
@@ -71,7 +73,9 @@ const DEMO_LIKES: Record<string, number> = {
 };
 
 function isDemoMode(): boolean {
-  return new URLSearchParams(window.location.search).has(DEMO_QUERY_PARAM);
+  return (
+    SONG_SIGNUP_DEMO || new URLSearchParams(window.location.search).has(DEMO_QUERY_PARAM)
+  );
 }
 
 // Edit the lineup here. `taken` = how many places are already booked.
