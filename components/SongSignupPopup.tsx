@@ -29,6 +29,51 @@ const TEASER_TITLE = `לחצו, ובחרו שיר שתרצו לשיר איתנו
 
 type LineupItem = { title: string; artist: string; taken: number };
 
+/**
+ * Sales-demo mode, opened with ?demo in the URL: the donkey shows whatever the date,
+ * the hearts show these sample counts, and nothing is sent to the sign-up sheet.
+ */
+const DEMO_QUERY_PARAM = "demo";
+const DEMO_LIKES: Record<string, number> = {
+  "I Feel Good": 21,
+  "אחכה לך בשדות": 18,
+  "איזה יום היה לי סמואל": 17,
+  "טיפ טיפה": 15,
+  "ג׳סיקה": 14,
+  "הקולות של פיראוס": 13,
+  "Could You Be Loved": 12,
+  "Crazy Little Thing Called Love": 11,
+  "או לה פופה": 11,
+  "חלליות": 10,
+  "אמריקה": 9,
+  "בואי הביתה": 8,
+  "Twist and Shout": 9,
+  "יש לי חברה": 8,
+  "סוף עונת התפוזים": 7,
+  "להתראות נעורים שלום אהבה": 7,
+  "Valerie": 6,
+  "עוד ארון אחד": 6,
+  "אני אוהב אותך": 5,
+  "יושב על הגדר": 5,
+  "Three Little Birds": 4,
+  "היו לי פעם חברים": 4,
+  "תתקעו בחצוצרה": 3,
+  "עצוב בלעדייך": 3,
+  "Great Balls of Fire": 3,
+  "ריקדי": 2,
+  "שיר ישן": 2,
+  "With A Little Help From My Friends": 2,
+  "זן נדיר": 2,
+  "אהבה בת 20": 1,
+  "מה קרה לך": 1,
+  "Everybody": 1,
+  "רונה": 1,
+};
+
+function isDemoMode(): boolean {
+  return new URLSearchParams(window.location.search).has(DEMO_QUERY_PARAM);
+}
+
 // Edit the lineup here. `taken` = how many places are already booked.
 const LINEUP: LineupItem[] = [
   { title: "אני אוהב אותך", artist: "מיכה שיטרית", taken: 0 },
@@ -268,6 +313,10 @@ export function SongSignupPopup({
   // load everyone's heart counts when the dialog opens
   useEffect(() => {
     if (phase !== "open") return;
+    if (isDemoMode()) {
+      setLikeCounts(DEMO_LIKES);
+      return;
+    }
     let cancelled = false;
     fetch(SONG_SIGNUP_SHEET_URL)
       .then((res) => res.json())
@@ -293,6 +342,7 @@ export function SongSignupPopup({
     }));
 
     // sent on its own, separate from the sign-up form
+    if (isDemoMode()) return;
     fetch(SONG_SIGNUP_SHEET_URL, {
       method: "POST",
       mode: "no-cors",
@@ -326,7 +376,7 @@ export function SongSignupPopup({
   // reveal the teaser pill shortly after the page loads, so it's visible on the first screen;
   // checked in the browser because the page is static, and stays hidden once the show day is over
   useEffect(() => {
-    if (isControlled || !autoOpenDelayMs || !isSongSignupOpen()) return;
+    if (isControlled || !autoOpenDelayMs || !(isSongSignupOpen() || isDemoMode())) return;
     const timer = window.setTimeout(() => setSelfPhase("teaser"), autoOpenDelayMs);
     return () => window.clearTimeout(timer);
   }, [isControlled, autoOpenDelayMs]);
@@ -399,7 +449,7 @@ export function SongSignupPopup({
     if (!valid.length) return setTried(true);
 
     // one row per chosen song; fire-and-forget, no-cors (Apps Script gives an opaque response)
-    for (const i of valid) {
+    for (const i of isDemoMode() ? [] : valid) {
       const p = picks[i];
       fetch(SONG_SIGNUP_SHEET_URL, {
         method: "POST",
