@@ -32,7 +32,10 @@ export function Hero() {
                 className="h-auto w-full"
               />
             </div>
-            <ScrollDownHint />
+            {/* hidden while the song-signup donkey stands here (see SongSignupPopup) */}
+            <div data-mobile-scroll-hint>
+              <ScrollDownHint />
+            </div>
           </div>
           <div className="relative mt-[7px] w-full">
             <p

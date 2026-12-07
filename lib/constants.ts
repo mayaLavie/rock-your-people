@@ -13,8 +13,8 @@ export const SONG_SIGNUP_SHEET_URL =
  * this day (Israel time) and then hides itself. For a new show, set the new date and place.
  */
 export const SONG_SIGNUP_SHOW = {
-  date: "2026-11-27", // YYYY-MM-DD
-  place: "במושב פארן",
+  date: "2026-12-31", // YYYY-MM-DD — placeholder until the party date is confirmed
+  place: "במסיבת סוף שנה של קהילת אמני הנגב המערבי", // read after "על הבמה"
 };
 
 /** True until the end of the show day, Israel time. */

@@ -23,61 +23,13 @@ import { SONG_SIGNUP_SHEET_URL, SONG_SIGNUP_SHOW, isSongSignupOpen } from "@/lib
 const YELLOW = "#ffe34d";
 const BLACK = "#1e1c1c";
 const HEART_RED = "#ff2d55";
-const LIKED_SONGS_STORAGE_KEY = "ryp-song-likes";
+// per show, so a visitor's hearts from an earlier show don't carry over
+const LIKED_SONGS_STORAGE_KEY = `ryp-song-likes-${SONG_SIGNUP_SHOW.date}`;
+
 const [, SHOW_MONTH, SHOW_DAY] = SONG_SIGNUP_SHOW.date.split("-").map(Number);
-const TEASER_TITLE = `לחצו, ובחרו שיר שתרצו לשיר איתנו על הבמה, במופע ${SONG_SIGNUP_SHOW.place}, ${SHOW_DAY}.${SHOW_MONTH}`;
+const TEASER_TITLE = `לחצו, ובחרו שיר שתרצו לשיר איתנו על הבמה ${SONG_SIGNUP_SHOW.place}, ${SHOW_DAY}.${SHOW_MONTH}`;
 
 type LineupItem = { title: string; artist: string; taken: number };
-
-/**
- * Sales-demo mode: the donkey shows whatever the date, the hearts show these sample
- * counts, and nothing is sent to the sign-up sheet. On for every visitor while
- * SONG_SIGNUP_DEMO is true; otherwise only with ?demo in the URL.
- */
-const SONG_SIGNUP_DEMO = false;
-const DEMO_QUERY_PARAM = "demo";
-const DEMO_LIKES: Record<string, number> = {
-  "I Feel Good": 21,
-  "אחכה לך בשדות": 18,
-  "איזה יום היה לי סמואל": 17,
-  "טיפ טיפה": 15,
-  "ג׳סיקה": 14,
-  "הקולות של פיראוס": 13,
-  "Could You Be Loved": 12,
-  "Crazy Little Thing Called Love": 11,
-  "או לה פופה": 11,
-  "חלליות": 10,
-  "אמריקה": 9,
-  "בואי הביתה": 8,
-  "Twist and Shout": 9,
-  "מישהו שומע אותי": 9,
-  "יש לי חברה": 8,
-  "סוף עונת התפוזים": 7,
-  "להתראות נעורים שלום אהבה": 7,
-  "Valerie": 6,
-  "עוד ארון אחד": 6,
-  "אני אוהב אותך": 5,
-  "יושב על הגדר": 5,
-  "Three Little Birds": 4,
-  "היו לי פעם חברים": 4,
-  "תתקעו בחצוצרה": 3,
-  "עצוב בלעדייך": 3,
-  "Great Balls of Fire": 3,
-  "ריקדי": 2,
-  "שיר ישן": 2,
-  "With A Little Help From My Friends": 2,
-  "זן נדיר": 2,
-  "אהבה בת 20": 1,
-  "מה קרה לך": 1,
-  "Everybody": 1,
-  "רונה": 1,
-};
-
-function isDemoMode(): boolean {
-  return (
-    SONG_SIGNUP_DEMO || new URLSearchParams(window.location.search).has(DEMO_QUERY_PARAM)
-  );
-}
 
 // Edit the lineup here. `taken` = how many places are already booked.
 const LINEUP: LineupItem[] = [
@@ -153,8 +105,14 @@ const CSS = `
   animation:ryp-drop 1.1s cubic-bezier(.25,.9,.3,1.15) both;
 }
 .ryp-teaser-wrap.ryp-landed{animation:ryp-float 2.4s ease-in-out infinite}
-@media (max-width:379px){.ryp-teaser-wrap{--ryp-donkey-w:150px}}
+/* mobile: tall art (big bubble above the donkey) sitting beside the logo; desktop: the single image above it */
+.ryp-teaser-wrap{--ryp-donkey-w:196px}
+@media (max-width:379px){.ryp-teaser-wrap{--ryp-donkey-w:171px}}
 @media (min-width:1024px){.ryp-teaser-wrap{--ryp-donkey-w:235px}}
+/* this style tag only exists while the donkey is up: hide the mobile scroll-down arrows it stands on */
+@media (max-width:1023px){[data-mobile-scroll-hint]{visibility:hidden}}
+.ryp-x{top:74%}
+@media (min-width:1024px){.ryp-x{top:56%}}
 @keyframes ryp-drop{
   0%{opacity:0;transform:translateY(-110vh)}
   15%{opacity:1}
@@ -177,6 +135,8 @@ type Pick = { name: string; phone: string; note: string };
 
 /** Picks key for the free-text "song not on the list" row */
 const CUSTOM_SONG = -1;
+/** The last "suggest a song that's not on the list" row; off for this show. */
+const SHOW_CUSTOM_SONG_ROW = false;
 const CUSTOM_SONG_ARTIST = "שיר מחוץ לרשימה";
 const CUSTOM_ROW_OPEN_MS = 320; // matches the ryp-open animation (.3s)
 
@@ -195,7 +155,8 @@ function writeLikedSongs(liked: Set<string>) {
   } catch {}
 }
 
-const TEASER_DONKEY_SRC = "/images/paran-donkey-v2.png";
+const TEASER_DONKEY_SRC = "/images/negev-artists-donkey.png";
+const TEASER_DONKEY_MOBILE_SRC = "/images/negev-artists-donkey-mobile.png";
 const TEASER_HINT_GAP_PX = 4;
 const TEASER_DESKTOP_W = 235; // matches --ryp-donkey-w at min-width:1024px
 const TEASER_DESKTOP_MIN_W = 130;
@@ -239,12 +200,13 @@ function getTeaserPlacement(wrap: HTMLElement): CSSProperties | null {
   const box = container.getBoundingClientRect();
 
   if (logo) {
+    // mobile: the donkey stands beside the logo, feet level with its bottom, bubble rising above
     const rect = logo.getBoundingClientRect();
     return {
       position: "absolute",
-      top: rect.top - box.top - wrap.offsetHeight - TEASER_HINT_GAP_PX,
-      left: rect.left - box.left,
-      right: "auto",
+      top: rect.bottom - box.top - wrap.offsetHeight,
+      right: 22,
+      left: "auto",
     };
   }
 
@@ -318,10 +280,6 @@ export function SongSignupPopup({
   // load everyone's heart counts when the dialog opens
   useEffect(() => {
     if (phase !== "open") return;
-    if (isDemoMode()) {
-      setLikeCounts(DEMO_LIKES);
-      return;
-    }
     let cancelled = false;
     fetch(SONG_SIGNUP_SHEET_URL)
       .then((res) => res.json())
@@ -347,7 +305,6 @@ export function SongSignupPopup({
     }));
 
     // sent on its own, separate from the sign-up form
-    if (isDemoMode()) return;
     fetch(SONG_SIGNUP_SHEET_URL, {
       method: "POST",
       mode: "no-cors",
@@ -381,7 +338,7 @@ export function SongSignupPopup({
   // reveal the teaser pill shortly after the page loads, so it's visible on the first screen;
   // checked in the browser because the page is static, and stays hidden once the show day is over
   useEffect(() => {
-    if (isControlled || !autoOpenDelayMs || !(isSongSignupOpen() || isDemoMode())) return;
+    if (isControlled || !autoOpenDelayMs || !isSongSignupOpen()) return;
     const timer = window.setTimeout(() => setSelfPhase("teaser"), autoOpenDelayMs);
     return () => window.clearTimeout(timer);
   }, [isControlled, autoOpenDelayMs]);
@@ -454,7 +411,7 @@ export function SongSignupPopup({
     if (!valid.length) return setTried(true);
 
     // one row per chosen song; fire-and-forget, no-cors (Apps Script gives an opaque response)
-    for (const i of isDemoMode() ? [] : valid) {
+    for (const i of valid) {
       const p = picks[i];
       fetch(SONG_SIGNUP_SHEET_URL, {
         method: "POST",
@@ -576,14 +533,17 @@ export function SongSignupPopup({
               filter: "drop-shadow(0 8px 16px rgba(0,0,0,.35))",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized PNG, skips the image optimizer */}
-            <img
-              src={TEASER_DONKEY_SRC}
-              alt=""
-              width={560}
-              height={557}
-              style={{ display: "block", width: "100%", height: "auto" }}
-            />
+            <picture>
+              <source media="(min-width:1024px)" srcSet={TEASER_DONKEY_SRC} width={560} height={557} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized PNG, skips the image optimizer */}
+              <img
+                src={TEASER_DONKEY_MOBILE_SRC}
+                alt=""
+                width={436}
+                height={720}
+                style={{ display: "block", width: "100%", height: "auto" }}
+              />
+            </picture>
           </button>
           <button
             type="button"
@@ -592,8 +552,7 @@ export function SongSignupPopup({
             aria-label="סגירה"
             style={{
               position: "absolute",
-              // just above the donkey's left shoulder (right side of the image)
-              top: "56%",
+              // by the donkey's left shoulder (right side of the image); top is set in CSS per layout
               right: -2,
               width: 22,
               height: 22,
@@ -853,7 +812,7 @@ export function SongSignupPopup({
                   </div>
                 );
               })}
-              {(() => {
+              {SHOW_CUSTOM_SONG_ROW && (() => {
                 const p = picks[CUSTOM_SONG];
                 const selected =
                   !!p && !!p.name.trim() && !!p.phone.trim() && !!customSong.trim();
