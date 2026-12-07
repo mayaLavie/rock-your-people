@@ -59,20 +59,17 @@ const LINEUP: LineupItem[] = [
   { title: "איזה יום היה לי סמואל", artist: "השמחות", taken: 0 },
   { title: "היו לי פעם חברים", artist: "השמחות", taken: 0 },
   { title: "ריקדי", artist: "ישי לוי", taken: 0 },
-  { title: "רונה", artist: "סמיר שוקרי", taken: 0 },
   { title: "תתקעו בחצוצרה", artist: "שב״ק ס׳", taken: 0 },
   { title: "Valerie", artist: "Amy Winehouse", taken: 0 },
   { title: "בואי הביתה", artist: "ברי סחרוף", taken: 0 },
   { title: "עוד יהיה לי", artist: "מרגלית צנעני", taken: 0 },
   { title: "איש וכינור", artist: "להקת שפתיים", taken: 0 },
-  { title: "Everybody", artist: "Backstreet Boys", taken: 0 },
   { title: "שכשנבוא", artist: "אריק איינשטיין ומיקי גבריאלוב", taken: 0 },
   { title: "להתראות נעורים שלום אהבה", artist: "משינה", taken: 0 },
   { title: "זן נדיר", artist: "קורין אלאל", taken: 0 },
-  { title: "יושב על הגדר", artist: "אריק איינשטיין", taken: 0 },
   { title: "אחלום לנצח", artist: "מופע הארנבות של ד״ר קספר", taken: 0 },
   { title: "אמריקה", artist: "פורטיסחרוף", taken: 0 },
-  { title: "Three Little Birds", artist: "Bob Marley", taken: 0 },
+  { title: "אני שוב מתאהב", artist: "גידי גוב", taken: 0 },
 ];
 
 const CSS = `
