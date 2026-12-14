@@ -64,8 +64,6 @@ const LINEUP: LineupItem[] = [
   { title: "להתראות נעורים שלום אהבה", artist: "משינה", taken: 0 },
   { title: "זן נדיר", artist: "קורין אלאל", taken: 0 },
   { title: "אחלום לנצח", artist: "מופע הארנבות של ד״ר קספר", taken: 0 },
-  { title: "אמריקה", artist: "פורטיסחרוף", taken: 0 },
-  { title: "אני שוב מתאהב", artist: "גידי גוב", taken: 0 },
 ];
 
 const CSS = `
