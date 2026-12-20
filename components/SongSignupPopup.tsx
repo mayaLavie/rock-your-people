@@ -18,16 +18,26 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { SONG_SIGNUP_SHEET_URL, SONG_SIGNUP_SHOW, isSongSignupOpen } from "@/lib/constants";
+import {
+  SONG_SIGNUP_SHEET_URL,
+  SONG_SIGNUP_SHOW,
+  isSongSignupOpen,
+  type SongSignupShow,
+} from "@/lib/constants";
 
 const YELLOW = "#ffe34d";
 const BLACK = "#1e1c1c";
 const HEART_RED = "#ff2d55";
-// per show, so a visitor's hearts from an earlier show don't carry over
-const LIKED_SONGS_STORAGE_KEY = `ryp-song-likes-${SONG_SIGNUP_SHOW.date}`;
 
-const [, SHOW_MONTH, SHOW_DAY] = SONG_SIGNUP_SHOW.date.split("-").map(Number);
-const TEASER_TITLE = `לחצו, ובחרו שיר שתרצו לשיר איתנו על הבמה ${SONG_SIGNUP_SHOW.place}, ${SHOW_DAY}.${SHOW_MONTH}`;
+// per show, so a visitor's hearts from an earlier show don't carry over
+function likedSongsKey(show: SongSignupShow) {
+  return `ryp-song-likes-${show.date}`;
+}
+
+function teaserTitle(show: SongSignupShow) {
+  const [, month, day] = show.date.split("-").map(Number);
+  return `לחצו, ובחרו שיר שתרצו לשיר איתנו על הבמה ${show.place}, ${day}.${month}`;
+}
 
 type LineupItem = { title: string; artist: string; taken: number };
 
@@ -104,6 +114,9 @@ const CSS = `
 @media (max-width:1023px){[data-mobile-scroll-hint]{visibility:hidden}}
 .ryp-x{top:74%}
 @media (min-width:1024px){.ryp-x{top:56%}}
+/* client banner teaser: the X sits on the banner's top corner, not by the donkey's shoulder */
+.ryp-teaser-wrap.ryp-banner .ryp-x{top:-9px;right:-9px}
+.ryp-banner-card{display:block;border-radius:12px;overflow:hidden;border:2px solid #f3c95c}
 @keyframes ryp-drop{
   0%{opacity:0;transform:translateY(-110vh)}
   15%{opacity:1}
@@ -131,18 +144,18 @@ const SHOW_CUSTOM_SONG_ROW = false;
 const CUSTOM_SONG_ARTIST = "שיר מחוץ לרשימה";
 const CUSTOM_ROW_OPEN_MS = 320; // matches the ryp-open animation (.3s)
 
-function readLikedSongs(): Set<string> {
+function readLikedSongs(show: SongSignupShow): Set<string> {
   try {
-    const raw = localStorage.getItem(LIKED_SONGS_STORAGE_KEY);
+    const raw = localStorage.getItem(likedSongsKey(show));
     return new Set(raw ? (JSON.parse(raw) as string[]) : []);
   } catch {
     return new Set();
   }
 }
 
-function writeLikedSongs(liked: Set<string>) {
+function writeLikedSongs(show: SongSignupShow, liked: Set<string>) {
   try {
-    localStorage.setItem(LIKED_SONGS_STORAGE_KEY, JSON.stringify([...liked]));
+    localStorage.setItem(likedSongsKey(show), JSON.stringify([...liked]));
   } catch {}
 }
 
@@ -217,6 +230,7 @@ type Picks = Record<number, Pick>;
 type Phase = "hidden" | "teaser" | "open";
 
 type SongSignupPopupProps = {
+  show?: SongSignupShow;
   slotLimit?: number;
   askNote?: boolean;
   autoOpenDelayMs?: number; // ms after the page mounts before the teaser appears; 0 disables it
@@ -225,6 +239,7 @@ type SongSignupPopupProps = {
 };
 
 export function SongSignupPopup({
+  show = SONG_SIGNUP_SHOW,
   slotLimit = 3,
   askNote = true,
   autoOpenDelayMs = 600,
@@ -266,13 +281,16 @@ export function SongSignupPopup({
   const teaserRef = useRef<HTMLDivElement>(null);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   // localStorage is missing during server render; readLikedSongs falls back to an empty set
-  const [likedSongs, setLikedSongs] = useState<Set<string>>(readLikedSongs);
+  const [likedSongs, setLikedSongs] = useState<Set<string>>(() => readLikedSongs(show));
 
   // load everyone's heart counts when the dialog opens
   useEffect(() => {
     if (phase !== "open") return;
     let cancelled = false;
-    fetch(SONG_SIGNUP_SHEET_URL)
+    const url = show.event
+      ? `${SONG_SIGNUP_SHEET_URL}?event=${encodeURIComponent(show.event)}`
+      : SONG_SIGNUP_SHEET_URL;
+    fetch(url)
       .then((res) => res.json())
       .then((data: { likes?: Record<string, number> }) => {
         if (!cancelled && data.likes) setLikeCounts(data.likes);
@@ -281,7 +299,7 @@ export function SongSignupPopup({
     return () => {
       cancelled = true;
     };
-  }, [phase]);
+  }, [phase, show.event]);
 
   function toggleLike(song: LineupItem) {
     const liked = !likedSongs.has(song.title);
@@ -289,7 +307,7 @@ export function SongSignupPopup({
     if (liked) next.add(song.title);
     else next.delete(song.title);
     setLikedSongs(next);
-    writeLikedSongs(next);
+    writeLikedSongs(show, next);
     setLikeCounts((counts) => ({
       ...counts,
       [song.title]: Math.max(0, (counts[song.title] ?? 0) + (liked ? 1 : -1)),
@@ -305,6 +323,7 @@ export function SongSignupPopup({
         action: liked ? "like" : "unlike",
         song: song.title,
         artist: song.artist,
+        event: show.event,
       }),
     }).catch(() => {});
   }
@@ -329,10 +348,10 @@ export function SongSignupPopup({
   // reveal the teaser pill shortly after the page loads, so it's visible on the first screen;
   // checked in the browser because the page is static, and stays hidden once the show day is over
   useEffect(() => {
-    if (isControlled || !autoOpenDelayMs || !isSongSignupOpen()) return;
+    if (isControlled || !autoOpenDelayMs || !isSongSignupOpen(show)) return;
     const timer = window.setTimeout(() => setSelfPhase("teaser"), autoOpenDelayMs);
     return () => window.clearTimeout(timer);
-  }, [isControlled, autoOpenDelayMs]);
+  }, [isControlled, autoOpenDelayMs, show]);
 
   const close = useCallback(() => {
     setExpanded(null);
@@ -414,6 +433,7 @@ export function SongSignupPopup({
           name: p.name.trim(),
           phone: p.phone.trim(),
           note: p.note.trim(),
+          event: show.event,
         }),
       }).catch(() => {});
     }
@@ -494,12 +514,14 @@ export function SongSignupPopup({
   if (phase === "hidden") return null;
 
   if (phase === "teaser") {
+    const title = teaserTitle(show);
+    const banner = show.banner;
     return (
       <div className="ryp-scope" dir="rtl">
         <style>{CSS}</style>
         <div
           ref={teaserRef}
-          className={`ryp-teaser-wrap${teaserLanded ? " ryp-landed" : ""}`}
+          className={`ryp-teaser-wrap${banner ? " ryp-banner" : ""}${teaserLanded ? " ryp-landed" : ""}`}
           style={{
             ...teaserPlacement,
             visibility: teaserPlacement ? "visible" : "hidden",
@@ -512,7 +534,7 @@ export function SongSignupPopup({
             type="button"
             className="ryp-teaser"
             onClick={openFull}
-            aria-label={TEASER_TITLE}
+            aria-label={title}
             style={{
               display: "block",
               width: "100%",
@@ -524,17 +546,30 @@ export function SongSignupPopup({
               filter: "drop-shadow(0 8px 16px rgba(0,0,0,.35))",
             }}
           >
-            <picture>
-              <source media="(min-width:1024px)" srcSet={TEASER_DONKEY_SRC} width={560} height={557} />
-              {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized PNG, skips the image optimizer */}
-              <img
-                src={TEASER_DONKEY_MOBILE_SRC}
-                alt=""
-                width={436}
-                height={720}
-                style={{ display: "block", width: "100%", height: "auto" }}
-              />
-            </picture>
+            {banner ? (
+              <span className="ryp-banner-card">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized JPEG, skips the image optimizer */}
+                <img
+                  src={banner.src}
+                  alt=""
+                  width={banner.width}
+                  height={banner.height}
+                  style={{ display: "block", width: "100%", height: "auto" }}
+                />
+              </span>
+            ) : (
+              <picture>
+                <source media="(min-width:1024px)" srcSet={TEASER_DONKEY_SRC} width={560} height={557} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized PNG, skips the image optimizer */}
+                <img
+                  src={TEASER_DONKEY_MOBILE_SRC}
+                  alt=""
+                  width={436}
+                  height={720}
+                  style={{ display: "block", width: "100%", height: "auto" }}
+                />
+              </picture>
+            )}
           </button>
           <button
             type="button"

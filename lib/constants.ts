@@ -12,15 +12,35 @@ export const SONG_SIGNUP_SHEET_URL =
  * Next show for the song sign-up teaser + popup. The donkey shows until the end of
  * this day (Israel time) and then hides itself. For a new show, set the new date and place.
  */
-export const SONG_SIGNUP_SHOW = {
+export type SongSignupShow = {
+  /** Sent to the sheet script, which keeps this show's sign-ups and hearts in their own tabs. */
+  event?: string;
+  date: string; // YYYY-MM-DD
+  place: string; // read after "על הבמה"
+  /** The client's own event banner, shown instead of the donkey. */
+  banner?: { src: string; width: number; height: number };
+};
+
+export const SONG_SIGNUP_SHOW: SongSignupShow = {
   date: "2026-12-31", // YYYY-MM-DD — placeholder until the party date is confirmed
-  place: "במסיבת סוף שנה של קהילת אמני הנגב המערבי", // read after "על הבמה"
+  place: "במסיבת סוף שנה של קהילת אמני הנגב המערבי",
+};
+
+/** Private company show, reached only through its own link (/alldata). */
+export const ALL_DATA_SHOW: SongSignupShow = {
+  event: "alldata",
+  date: "2026-12-28",
+  place: "בערב סוף השנה של חטיבת All Data",
+  banner: { src: "/images/alldata-banner.jpg", width: 600, height: 600 },
 };
 
 /** True until the end of the show day, Israel time. */
-export function isSongSignupOpen(now: Date = new Date()): boolean {
+export function isSongSignupOpen(
+  show: SongSignupShow = SONG_SIGNUP_SHOW,
+  now: Date = new Date(),
+): boolean {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now);
-  return today <= SONG_SIGNUP_SHOW.date;
+  return today <= show.date;
 }
 
 /** Hero title graphic — also used as navbar home logo */
