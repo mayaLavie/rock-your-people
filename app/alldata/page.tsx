@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomePage } from "@/components/HomePage";
+import { SongSignupOnly } from "@/components/SongSignupOnly";
 import { ALL_DATA_SHOW } from "@/lib/constants";
 
 // private link for one company's show: keep it out of search results
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AllDataPage() {
-  return <HomePage show={ALL_DATA_SHOW} />;
+  return <SongSignupOnly show={ALL_DATA_SHOW} />;
 }

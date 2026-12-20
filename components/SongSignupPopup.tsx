@@ -18,8 +18,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import Image from "next/image";
 import {
   SONG_SIGNUP_SHEET_URL,
+  TITLE_IMAGE,
   SONG_SIGNUP_SHOW,
   isSongSignupOpen,
   type SongSignupShow,
@@ -270,6 +272,8 @@ type SongSignupPopupProps = {
   autoOpenDelayMs?: number; // ms after the page mounts before the teaser appears; 0 disables it
   open?: boolean;
   onClose?: () => void;
+  /** On a page with no site behind the dialog: show our logo, linking to the full site. */
+  brandLink?: boolean;
 };
 
 export function SongSignupPopup({
@@ -279,6 +283,7 @@ export function SongSignupPopup({
   autoOpenDelayMs = 600,
   open: controlledOpen,
   onClose,
+  brandLink = false,
 }: SongSignupPopupProps) {
   const isControlled = controlledOpen !== undefined;
   const [selfPhase, setSelfPhase] = useState<Phase>("hidden");
@@ -696,9 +701,22 @@ export function SongSignupPopup({
               gap: 14,
             }}
           >
-            <div style={{ fontSize: 11, letterSpacing: ".2em", opacity: 0.65 }}>
-              YOUR PEOPLE ON STAGE
-            </div>
+            {brandLink ? (
+              <a href="/" target="_blank" rel="noopener" aria-label="Rock Your People — לאתר שלנו" style={{ display: "block" }}>
+                <Image
+                  src={TITLE_IMAGE.src}
+                  alt={TITLE_IMAGE.alt}
+                  width={TITLE_IMAGE.width}
+                  height={TITLE_IMAGE.height}
+                  sizes="64px"
+                  style={{ display: "block", width: 64, height: "auto" }}
+                />
+              </a>
+            ) : (
+              <div style={{ fontSize: 11, letterSpacing: ".2em", opacity: 0.65 }}>
+                YOUR PEOPLE ON STAGE
+              </div>
+            )}
             <button
               type="button"
               className="ryp-x"
