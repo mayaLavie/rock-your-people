@@ -110,8 +110,6 @@ const CSS = `
 .ryp-teaser-wrap{--ryp-donkey-w:196px}
 @media (max-width:379px){.ryp-teaser-wrap{--ryp-donkey-w:171px}}
 @media (min-width:1024px){.ryp-teaser-wrap{--ryp-donkey-w:235px}}
-/* this style tag only exists while the donkey is up: hide the mobile scroll-down arrows it stands on */
-@media (max-width:1023px){[data-mobile-scroll-hint]{visibility:hidden}}
 .ryp-x{top:74%}
 @media (min-width:1024px){.ryp-x{top:56%}}
 /* client banner teaser: the X sits on the banner's top corner, not by the donkey's shoulder */
@@ -134,6 +132,9 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce){.ryp-pairs{animation:none}}
 `;
+
+/* only rendered while the donkey is up: hide the mobile scroll-down arrows it stands on */
+const HIDE_SCROLL_HINT_CSS = `@media (max-width:1023px){[data-mobile-scroll-hint]{visibility:hidden}}`;
 
 type Pick = { name: string; phone: string; note: string };
 
@@ -164,6 +165,8 @@ const TEASER_DONKEY_MOBILE_SRC = "/images/negev-artists-donkey-mobile.png";
 const TEASER_HINT_GAP_PX = 4;
 const TEASER_DESKTOP_W = 235; // matches --ryp-donkey-w at min-width:1024px
 const TEASER_DESKTOP_MIN_W = 130;
+const TEASER_BANNER_EDGE_PX = 24; // gap from the video frame's right edge
+const TEASER_BANNER_MOBILE_GAP_PX = 16;
 
 function visibleMarker(selector: string) {
   return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(
@@ -177,9 +180,23 @@ function visibleMarker(selector: string) {
  * side logo is sticky, so the donkey stays fixed with it. Mid-size desktops
  * have no side logo, so the donkey sits by the scroll-down arrows instead.
  */
-function getTeaserPlacement(wrap: HTMLElement): CSSProperties | null {
+function getTeaserPlacement(wrap: HTMLElement, isBanner: boolean): CSSProperties | null {
   const isDesktop = window.matchMedia("(min-width:1024px)").matches;
   const logo = visibleMarker("[data-hero-logo]");
+  const frame = document.querySelector(".desktop-editorial-frame")?.getBoundingClientRect();
+  if (isBanner && isDesktop && logo && frame) {
+    // a client's event banner sits on the video frame's right side, level with the side logo
+    const rect = logo.getBoundingClientRect();
+    const width = rect.width;
+    const height = width * (wrap.offsetHeight / wrap.offsetWidth);
+    return {
+      position: "fixed",
+      top: rect.top + rect.height / 2 - height / 2,
+      left: frame.right - width - TEASER_BANNER_EDGE_PX,
+      right: "auto",
+      width,
+    };
+  }
   if (logo && isDesktop) {
     const rect = logo.getBoundingClientRect();
     // short laptop screens: shrink the donkey so its speech bubble stays below the fixed header
@@ -202,6 +219,23 @@ function getTeaserPlacement(wrap: HTMLElement): CSSProperties | null {
   const container = wrap.closest(".ryp-scope")?.parentElement?.closest<HTMLElement>(".relative");
   if (!container) return null;
   const box = container.getBoundingClientRect();
+
+  if (isBanner && !isDesktop) {
+    // mobile: a client's event banner sits top-right, under the header (and the cookie notice while it shows)
+    // the desktop header is in the DOM too, so take the bottom of whichever one is showing
+    const below = Array.from(
+      document.querySelectorAll<HTMLElement>('header, [aria-label="הודעה על עוגיות"]'),
+    )
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.height > 0)
+      .reduce((a, r) => Math.max(a, r.bottom), 0);
+    return {
+      position: "absolute",
+      top: below - box.top + TEASER_BANNER_MOBILE_GAP_PX,
+      right: TEASER_BANNER_MOBILE_GAP_PX,
+      left: "auto",
+    };
+  }
 
   if (logo) {
     // mobile: the donkey stands beside the logo, feet level with its bottom, bubble rising above
@@ -333,7 +367,7 @@ export function SongSignupPopup({
   useLayoutEffect(() => {
     if (phase !== "teaser") return;
     const place = () => {
-      if (teaserRef.current) setTeaserPlacement(getTeaserPlacement(teaserRef.current));
+      if (teaserRef.current) setTeaserPlacement(getTeaserPlacement(teaserRef.current, !!show.banner));
     };
     place();
     // the hero image above can still be loading and shift the arrows
@@ -343,7 +377,7 @@ export function SongSignupPopup({
       window.clearTimeout(settle);
       window.removeEventListener("resize", place);
     };
-  }, [phase]);
+  }, [phase, show.banner]);
 
   // reveal the teaser pill shortly after the page loads, so it's visible on the first screen;
   // checked in the browser because the page is static, and stays hidden once the show day is over
@@ -519,6 +553,7 @@ export function SongSignupPopup({
     return (
       <div className="ryp-scope" dir="rtl">
         <style>{CSS}</style>
+        {!banner && <style>{HIDE_SCROLL_HINT_CSS}</style>}
         <div
           ref={teaserRef}
           className={`ryp-teaser-wrap${banner ? " ryp-banner" : ""}${teaserLanded ? " ryp-landed" : ""}`}
