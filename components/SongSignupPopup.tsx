@@ -702,7 +702,9 @@ export function SongSignupPopup({
             }}
           >
             {brandLink ? (
-              <a href="/" target="_blank" rel="noopener" aria-label="Rock Your People — לאתר שלנו" style={{ display: "block" }}>
+              <a href="/" target="_blank" rel="noopener" aria-label="Rock Your People — לאתר שלנו"
+                // the site's magenta behind the logo, as it always appears on the site
+                style={{ display: "block", padding: 8, borderRadius: 6, background: "linear-gradient(135deg, #ff2d73, #d72866)" }}>
                 <Image
                   src={TITLE_IMAGE.src}
                   alt={TITLE_IMAGE.alt}
