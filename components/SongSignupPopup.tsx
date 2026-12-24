@@ -162,8 +162,8 @@ function writeLikedSongs(show: SongSignupShow, liked: Set<string>) {
   } catch {}
 }
 
-const TEASER_DONKEY_SRC = "/images/negev-artists-donkey.png";
-const TEASER_DONKEY_MOBILE_SRC = "/images/negev-artists-donkey-mobile.png";
+const TEASER_DONKEY_SRC = "/images/umkultur-donkey.png";
+const TEASER_DONKEY_MOBILE_SRC = "/images/umkultur-donkey-mobile.png";
 const TEASER_HINT_GAP_PX = 4;
 const TEASER_DESKTOP_W = 235; // matches --ryp-donkey-w at min-width:1024px
 const TEASER_DESKTOP_MIN_W = 130;

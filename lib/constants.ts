@@ -23,7 +23,7 @@ export type SongSignupShow = {
 
 export const SONG_SIGNUP_SHOW: SongSignupShow = {
   date: "2026-12-31", // YYYY-MM-DD — placeholder until the party date is confirmed
-  place: "במסיבת סוף שנה של קהילת אמני הנגב המערבי",
+  place: "במסיבת סוף שנה של קהילת אום קולטור",
 };
 
 /** Private company show, reached only through its own link (/alldata). */
