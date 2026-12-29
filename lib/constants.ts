@@ -13,7 +13,7 @@ export const SONG_SIGNUP_SHEET_URL =
  * this day (Israel time) and then hides itself. For a new show, set the new date and place.
  */
 export type SongSignupShow = {
-  /** Sent to the sheet script, which keeps this show's sign-ups and hearts in their own tabs. */
+  /** Sent to the sheet script, which creates this show's own sign-up and hearts tabs, named after it. */
   event?: string;
   date: string; // YYYY-MM-DD
   place: string; // read after "על הבמה"
@@ -22,6 +22,9 @@ export type SongSignupShow = {
 };
 
 export const SONG_SIGNUP_SHOW: SongSignupShow = {
+  // The sheet script opens tabs "<event> - הרשמות" and "<event> - לייקים" for it on its own.
+  // New show = new event name here; never rename the tabs or edit the script.
+  event: "אום קולטור 31.12",
   date: "2026-12-31", // YYYY-MM-DD — placeholder until the party date is confirmed
   place: "במסיבת סוף שנה של קהילת אום קולטור",
 };
